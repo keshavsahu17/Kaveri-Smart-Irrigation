@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaveri Smart Irrigation · Field simulation</title>
+<style>
+:root{--green:#0a6453;--dark:#103e35;--ink:#153932;--muted:#526f67;--edge:#d6e3db;--paper:#f4f6f1;--mint:#e2f3eb;--blue:#1f637e;--rust:#9e4021;--white:#fff;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;cursor:pointer;color:inherit}
+button{border:0;background:transparent;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid #dfa63d;outline-offset:3px}
+.wrap{margin:auto;width:min(1130px,94%)}
+header{background:#103f35;color:#fff;position:relative;overflow:hidden}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:134px;position:relative;padding:18px 0}
+.kicker{font-size:11px;letter-spacing:1.8px;font-weight:700;text-transform:uppercase;color:#c5e6bb}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(28px,3.1vw,42px)/1.25 var(--serif);letter-spacing:-1.3px;margin:5px 0 8px}
+.sub{font-size:14px;color:#edf7f0}
+.sub span{color:#a0c596;padding:0 7px}
+.scape{position:absolute;width:570px;right:7%;bottom:-1px;height:100%;pointer-events:none}
+#reset{font-size:13px;line-height:20px;background:#f5f9ef;color:var(--dark);border-radius:8px;padding:9px 14px;font-weight:650;display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px #0c302c24}
+#reset:hover{background:#dcecd5}
+main{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(340px,1fr);gap:20px;padding:23px 0 16px;align-items:stretch}
+section{background:white;border:1px solid var(--edge);border-radius:15px;overflow:hidden;box-shadow:0 4px 13px #174b3005}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+h2{font-size:22px;font-weight:650;letter-spacing:-.6px;line-height:1.2}
+h3{font-size:16px;letter-spacing:-.25px}
+.info{color:var(--muted);font-size:13px}
+.week-head{padding:20px 22px 14px}
+.tag{font-size:11px;font-weight:700;color:var(--green);background:var(--mint);border-radius:5px;padding:4px 8px;white-space:nowrap}
+.tag.changed{color:#7f4118;background:#ffefd9}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+th{color:var(--muted);font-weight:600;background:#f5f8f4;font-size:12px;height:34px}
+td,th{padding:0 6px;text-align:center;border-block:1px solid #e6eee8;white-space:nowrap}
+th:first-child,td:first-child{padding-left:18px;text-align:left;width:12%}
+th:last-child,td:last-child{padding-right:14px}
+td{height:39px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f4f9f4}
+tbody tr.chosen{background:var(--mint);box-shadow:inset 4px 0 var(--green)}
+td button{display:block;text-align:left;font-weight:700;width:100%;height:34px}
+td button small{font-size:12px;color:#b5491f}
+.act{color:var(--green);font-weight:650}
+.skip{color:var(--muted)}
+.waste{color:var(--rust);font-weight:650}
+.notes{padding:11px 22px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--edge)}
+.notes strong{color:var(--rust)}
+.summary{padding:14px 22px 16px}
+.totals{display:grid;grid-template-columns:1.2fr .74fr .85fr .7fr;gap:12px;align-items:center;font-size:14px;margin-top:8px}
+.totals :last-child{text-align:right}
+.drops{display:flex;align-items:center;gap:3px;font-weight:600;color:var(--blue)}
+.money{font-weight:700}
+#saved{font-weight:600;font-size:14px;color:#065945;margin-top:14px;background:#eff7e9;padding:11px 12px;border-radius:7px}
+#panel{padding:20px 22px;display:flex;flex-direction:column}
+#undo{font-size:13px;font-weight:600;color:var(--green);border-bottom:1px solid var(--green)}
+#undo:disabled{cursor:default;color:#7b8e85;border-color:transparent}
+.controls{display:grid;gap:11px;margin:18px 0 16px}
+label{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600}
+output{color:var(--green);font-size:18px;line-height:1.3;font-weight:700}
+input[type=range]{accent-color:var(--green);display:block;width:100%;margin:5px 0 0;height:16px}
+.choice{padding:10px 0 10px 0;border-top:1px solid var(--edge)}
+.choice .top{margin:0 0 2px;font-size:14px}
+.choice b{font-size:14px}
+.cost{margin-top:9px;background:#f2f6f9;color:#113d4e;padding:14px 16px 13px;border-radius:10px;flex:1}
+.cost h3{font-size:17px}
+.cost .info{color:#40616f}
+.cost label{font-size:13px}
+.cost output{color:var(--blue);font-size:16px}
+.cost input{accent-color:var(--blue);margin:4px 0 8px}
+.cost .top b{font-size:16px;color:#0e586f}
+#cal{margin:8px 0 9px}
+#receipt{font-weight:650;font-size:14px;margin-top:6px;line-height:1.4}
+#reason{margin-top:4px}
+#history{margin-top:5px}
+footer{color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;padding-bottom:15px}
+@media(min-width:951px) and (max-height:800px){
+header .wrap{min-height:110px;padding:13px 0}h1{font-size:34px;margin:3px 0 5px}main{padding:15px 0 12px}
+td{height:35px}.summary{padding-block:12px}.week-head{padding-block:16px 12px}.choice{padding-block:8px}.cost{padding-block:12px}.controls{margin-block:13px}.totals{margin-top:7px}#panel{padding-block:16px}#saved{margin-top:10px}
+}
+@media(max-width:1050px){.scape{right:0;width:46%}.wrap{width:96%}main{gap:13px}#panel,.summary,.week-head{padding-inline:16px}.notes{padding-inline:16px}th:first-child,td:first-child{padding-left:12px}th:last-child,td:last-child{padding-right:9px}}
+@media(max-width:950px){main{grid-template-columns:1fr;gap:14px;padding-top:16px}.wrap{max-width:720px;width:92%}header .wrap{min-height:120px}.scape{opacity:.5}#panel{padding:20px}.sub{font-size:13px}h1{font-size:32px}}
+@media(max-width:600px){header .wrap{align-items:flex-start;padding:18px 0;min-height:110px}.scape{opacity:.13;width:80%}.kicker{font-size:10px;margin-top:3px}h1{font-size:28px;margin:15px 0 6px}.sub{font-size:12px}.sub span{padding:0 3px}#reset{position:absolute;right:0;top:12px;font-size:12px;padding:5px 10px;gap:5px}.wrap{width:95%}header .wrap{width:91%}h2{font-size:20px}.info{font-size:12px}table{font-size:12px}th{font-size:10px}th,td{padding-inline:2px}th:first-child,td:first-child{padding-left:9px;width:10%}th:last-child,td:last-child{padding-right:5px}.totals{font-size:12px;gap:6px;grid-template-columns:1.2fr .65fr .85fr .7fr}.drops svg{display:none}.notes{font-size:11.5px}.summary,.week-head{padding:15px 12px}#saved{font-size:13px}footer{flex-direction:column;gap:3px;text-align:center}#panel{padding:16px}}
+@media(max-width:380px){th{font-size:9px}td{font-size:11px}.totals{font-size:11.5px}h1{font-size:26px}.sub{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+<svg class="scape" viewBox="0 0 570 144" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+ <g id="cane" fill="#7da885"><path d="M0 102Q-2 41 -15 15Q-4 24 1 53Q2 15 12 1Q7 27 5 61Q16 25 35 26Q16 36 5 74Q23 53 41 57Q21 61 5 83L5 109Z"/><path d="M3 95Q-12 53 -35 51Q-17 46 0 77Q-12 38 -31 31Q-10 33 3 65Z"/></g>
+ <linearGradient id="mist"><stop stop-color="#103f35"/><stop offset=".28" stop-color="#103f35" stop-opacity="0"/><stop offset=".86" stop-color="#103f35" stop-opacity="0"/><stop offset="1" stop-color="#103f35"/></linearGradient>
+</defs>
+<circle cx="250" cy="78" r="39" fill="#e7c57a"/>
+<path d="M0 121Q84 50 184 82T340 81Q427 45 570 92V148H0Z" fill="#347460"/>
+<path d="M0 116Q174 129 290 91T570 104V148H0Z" fill="#225844"/>
+<path d="M0 137Q131 77 309 110T570 132V150H0Z" fill="#184b3a"/>
+<g fill="none" stroke="#87b086" opacity=".75" stroke-width="1.1">
+<path d="M5 145Q108 101 268 104M80 145Q161 102 268 104M156 145Q206 108 268 104M231 145Q251 113 268 104M303 145Q289 112 268 104M373 145Q329 111 268 104M450 145Q389 106 268 104M528 145Q405 95 268 104"/>
+</g>
+<g opacity=".93"><use href="#cane" transform="translate(373 35) scale(1.14)"/><use href="#cane" transform="translate(420 4) scale(1.37)"/><use href="#cane" transform="translate(457 36) scale(1.12)"/><use href="#cane" transform="translate(342 74) scale(.7)"/></g>
+<path d="M166 49q6 -2 10 4q3 -7 10 -6m-55 20q5 -2 8 3q3 -6 8 -5" stroke="#b2ceab" stroke-width="1.6" fill="none"/>
+<rect width="570" height="146" fill="url(#mist)"/>
+</svg>
+<div class="wrap"><div>
+<div class="kicker">Agentic AI · Case 05</div>
+<h1>Kaveri Smart Irrigation</h1>
+<p class="sub">25 acres of sugarcane <span>·</span> Target 32–40% <span>·</span> 20 mm per run</p></div>
+<button id="reset"><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v6h6M3.5 8a7 7 0 1 1 1 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Reset week</button></div>
+</header>
+<main class="wrap">
+<section aria-label="Weekly comparison">
+ <div class="week-head"><div class="top"><h2>Seven days in the field</h2><span class="tag" id="mode">Field data</span></div><p class="info">Select a day to test a different morning.</p></div>
+ <table aria-label="Irrigation decisions and actual rainfall"><thead><tr><th>Day</th><th>Soil</th><th>Forecast</th><th>Rain</th><th>Reactive</th><th>Deliberative</th></tr></thead><tbody id="days"></tbody></table>
+ <p class="notes"><strong>* Wasted</strong> means the pump ran and at least 10 mm of rain fell that day.</p>
+ <div class="summary"><h3>Weekly pumping totals</h3>
+ <div id="totals"></div><div id="saved" aria-live="polite"></div></div>
+</section>
+<section id="panel" aria-label="Decision simulator">
+ <div class="top"><h2 id="dayTitle">D7 morning</h2><button id="undo" disabled>Restore day</button></div>
+ <p class="info" id="after"></p>
+ <div class="controls">
+  <div><label for="soil">Soil moisture <output id="soilVal" for="soil"></output></label><input id="soil" type="range" min="0" max="100" step="1" value="31"></div>
+  <div><label for="forecast">Rain forecast <output id="forecastVal" for="forecast"></output></label><input id="forecast" type="range" min="0" max="100" step="1" value="60"></div>
+ </div>
+ <div class="choice"><div class="top"><strong>Reactive</strong><b id="react"></b></div><p class="info" id="reactWhy"></p></div>
+ <div class="choice"><div class="top"><strong>Deliberative</strong><b id="delib"></b></div><p class="info" id="delibWhy"></p></div>
+ <div class="cost">
+  <div class="top"><h3>Expected cost test</h3><b id="pick" aria-live="polite"></b></div>
+  <p class="info" id="cal"></p>
+  <div id="history"><label for="rate">Rain rate for forecasts ≥ 60% <output id="rateVal" for="rate"></output></label><input id="rate" aria-label="Observed rain rate for the high forecast group" type="range" min="0" max="100" step=".5" value="70"></div>
+  <div id="receipt"></div><p class="info" id="reason"></p>
+ </div>
+</section>
+</main>
+<footer class="wrap"><span>ITM Skills University &nbsp; / &nbsp; Keshav Sahu &nbsp; · &nbsp; Roll No. 55</span><span>The cost test is separate from both weekly rules.</span></footer>
+<script>
+// This standalone practice view includes a copy of field_data.csv for offline use.
+// Each row holds morning moisture, rain forecast and actual rain, in that order.
+const original = [[28,10,0],[33,80,18],[41,20,0],[36,70,0],[29,90,22],[38,10,0],[31,60,9]];
+const copyWeek = () => original.map(row => [...row]);
+let week = copyWeek(), selected = 6;
+const $ = id => document.getElementById(id);
+const put = (id,value) => $(id).textContent = value;
+const money = n => '₹' + n.toLocaleString('en-IN',{maximumFractionDigits:2});
+const changed = i => week[i].some((v,j)=>v!==original[i][j]);
+const rules = (m,f) => [m<32, m<32 && f<60];
+const wasted = (on,rain) => on && rain>=10;
+const verb = on => on ? 'Irrigate' : 'Skip';
+const drop = '<svg width="13" height="16" viewBox="0 0 15 18" aria-hidden="true"><path fill="currentColor" d="M7.5 0C6.5 3 1 7 1 11a6.5 6.5 0 0 0 13 0C14 7 8.5 3 7.5 0Z"/></svg>';
+function drawWeek(){
+ const counts = [0,0], waste = [0,0];
+ $('days').innerHTML=week.map(([m,f,rain],i)=>{
+  const actions=rules(m,f).map((on,k)=>{
+   const bad=wasted(on,rain);
+   if(on) counts[k]++;
+   if(bad) waste[k]++;
+   return '<td class="'+(bad?'waste':on?'act':'skip')+'">'+verb(on)+(bad?' *':'')+'</td>';
+  }).join('');
+  return '<tr data-day="'+i+'" class="'+(i===selected?'chosen':'')+'"><td><button aria-label="Select day '+(i+1)+'" aria-pressed="'+(i===selected)+'">D'+(i+1)+(changed(i)?'<small> •</small>':'')+'</button></td><td>'+m+'%</td><td>'+f+'%</td><td>'+rain+' mm</td>'+actions+'</tr>';
+ }).join('');
+ const edited=week.some((row,i)=>changed(i));
+ put('mode',edited?'Edited week':'Field data');
+ $('mode').classList.toggle('changed',edited);
+ $('totals').innerHTML=['Reactive','Deliberative'].map((name,i)=>
+  '<div class="totals"><strong>'+name+'</strong><span class="drops">'+drop+counts[i]*20+' mm</span><span>'+waste[i]+' wasted</span><span class="money">'+money(counts[i]*900)+'</span></div>').join('');
+ const diff=counts[0]-counts[1];
+ put('saved',diff?'The deliberative rule saves '+diff*20+' mm and '+money(diff*900)+'.':'Both rules use the same amount of water and cost the same.');
+}
+function drawDecision(){
+ const [m,f,rain]=week[selected];
+ const [r,d]=rules(m,f);
+ const rate=Number($('rate').value);
+ put('dayTitle','D'+(selected+1)+' morning');
+ $('undo').disabled=!changed(selected);
+ put('after','Later rainfall of '+rain+' mm is used only to check waste.');
+ put('soilVal',m+'%');put('forecastVal',f+'%');put('rateVal',rate+'%');
+ for(const [id,on] of [['react',r],['delib',d]]){
+  put(id,on?'Irrigate 20 mm':'Skip');
+  $(id).className=on?'act':'skip';
+ }
+ put('reactWhy',r?m+'% is below the 32% moisture limit.':m+'% is at or above 32%.');
+ put('delibWhy',!r?'Soil moisture is already at least 32%.':d?'Dry soil and a forecast below 60%.':f===60?'Exactly 60% fails the “below 60%” test.':f+'% is above the 60% cutoff.');
+ $('history').hidden=!r||f<60;
+ if(!r){
+  put('pick','Skip');put('cal','The cost comparison applies only to dry soil.');
+  put('receipt','No pumping needed.');
+  put('reason','Choose D7 or move soil moisture below 32% to compare the cost of watering with the risk of skipping.');
+  return;
+ }
+ const p=f>=60?rate:f;
+ put('cal',f<60?'No history was supplied below 60%. Use the raw forecast for this example.':rate===70?'The 30-day record gives a 70% rain rate for this forecast group.':'What if rain occurred on '+rate+'% of days in this group? The original rate was 70%.');
+ const expected=160*(100-p)/100;
+ put('pick',expected===36?'Tie':verb(expected>36));
+ put('receipt','Per acre · Pump ₹36  /  Skip '+money(expected));
+ put('reason',(100-p)+'% chance of no rain × ₹160 = '+money(expected)+'. '+(p===77.5?'Both actions cost the same at 77.5%.':p+'% is '+(p>77.5?'above':'below')+' the 77.5% break-even point.'));
+}
+function selectDay(i){
+ selected=i;
+ $('soil').value=week[i][0];$('forecast').value=week[i][1];
+ drawWeek();drawDecision();
+}
+$('days').addEventListener('click',e=>{
+ const tr=e.target.closest('tr');if(!tr)return;
+ selectDay(Number(tr.dataset.day));
+ if(e.detail===0)$('days').querySelector('.chosen button').focus();
+});
+for(const id of ['soil','forecast'])$(id).addEventListener('input',()=>{
+ week[selected][0]=Number($('soil').value);
+ week[selected][1]=Number($('forecast').value);
+ drawWeek();drawDecision();
+});
+$('rate').addEventListener('input',drawDecision);
+$('undo').onclick=()=>{week[selected]=[...original[selected]];selectDay(selected)};
+$('reset').onclick=()=>{week=copyWeek();$('rate').value=70;selectDay(6)};
+selectDay(6);
+</script>
+</body>
+</html>
